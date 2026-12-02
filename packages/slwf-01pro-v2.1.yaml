@@ -1,0 +1,11 @@
+# SLWF-01Pro v2.1 dongle hardware: UART pins, IR output pin and project version.
+substitutions:
+  project_version: "2.1"
+
+  uart_tx_pin: 12
+  uart_rx_pin: 14
+
+  remote_pin_number: GPIO13
+  remote_pin_inverted: false
+  remote_pin_mode: OUTPUT
+  remote_pin_carrier_duty: 100%    # 100% = wired to the AC's IR receiver output (no carrier needed)
