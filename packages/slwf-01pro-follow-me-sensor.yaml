@@ -1,0 +1,35 @@
+# Follow Me: pushes the room temperature from Home Assistant to the AC over IR.
+# Requires the IR transmitter (ir_tx) from slwf-01pro-common.yaml and a ${follow_me_sensor}
+# substitution in the device file. The source entity must report °F in Home Assistant.
+#
+# IR is one-way (no ACK), so the value is re-sent every 30 seconds by the heartbeat.
+# If the source is unavailable (NaN) or implausible, nothing is sent and the AC
+# falls back to its own sensor.
+sensor:
+  - platform: homeassistant
+    entity_id: ${follow_me_sensor}
+    name: follow_me_sensor
+    id: follow_me_sensor
+    internal: False
+    device_class: "temperature"
+    state_class: "measurement"
+    unit_of_measurement: "°F"            # label only; the HA source entity must already be in °F
+    accuracy_decimals: 1
+    filters:
+      - debounce: 5s                     # collapse bursts, always keep the latest value
+      - heartbeat: 30s                   # last in the chain so repeats are not re-filtered
+    on_value:
+      then:
+        - if:
+            condition:
+              lambda: 'return !std::isnan(x) && x >= 45.0f && x <= 99.0f;'
+            then:
+              - midea_ac.follow_me:
+                  temperature: !lambda "return x;"
+                  use_fahrenheit: true
+                  beeper: false
+            else:
+              - logger.log:
+                  level: WARN
+                  format: "Follow Me source invalid (%.1f); not sending, AC uses its own sensor"
+                  args: ['x']
