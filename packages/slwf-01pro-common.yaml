@@ -7,7 +7,7 @@
 substitutions:
   # Settings for fallback hotspot (captive portal) in case wifi connection fails
   fallback_ssid: "${fallback_ssid}"
-  fallback_password: !secret ${fallback_password}
+  fallback_password: ${fallback_password}
 
   # Climate display limits. Midea units accept 17-30 °C (62.6-86 °F).
   visual_min_temperature: "63 °F"
